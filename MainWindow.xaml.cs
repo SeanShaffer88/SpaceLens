@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         SetItems(Enumerable.Empty<FileItem>());
         TreemapCanvas.Children.Clear();
 
-        var progress = new Progress<ScanProgress>(p =>
+        var progress = new Progress<ScanProgressInfo>(p =>
         {
             ScanProgress.Value = Math.Min(99.9, p.Percent);
             StatusText.Text = $"Scanning {p.CurrentPath}  —  {p.Percent:0.#}%";
@@ -98,13 +98,13 @@ public partial class MainWindow : Window
         public int Tick;
     }
 
-    private sealed class ScanProgress
+    private sealed class ScanProgressInfo
     {
         public double Percent { get; init; }
         public string CurrentPath { get; init; } = "";
     }
 
-    private FolderNode ScanDrives(List<string> drives, CancellationToken token, IProgress<ScanProgress> progress)
+    private FolderNode ScanDrives(List<string> drives, CancellationToken token, IProgress<ScanProgressInfo> progress)
     {
         var root = new FolderNode
         {
@@ -137,19 +137,19 @@ public partial class MainWindow : Window
         return root;
     }
 
-    private static void Report(ScanState state, IProgress<ScanProgress>? progress)
+    private static void Report(ScanState state, IProgress<ScanProgressInfo>? progress)
     {
         if (progress == null) return;
         state.Tick++;
         if ((state.Tick & 0x3F) != 0) return;
-        progress.Report(new ScanProgress
+        progress.Report(new ScanProgressInfo
         {
             Percent = 100.0 * state.ScannedBytes / state.TotalBytes,
             CurrentPath = state.CurrentPath
         });
     }
 
-    private FolderNode ScanFolder(string path, CancellationToken token, ScanState state, IProgress<ScanProgress>? progress)
+    private FolderNode ScanFolder(string path, CancellationToken token, ScanState state, IProgress<ScanProgressInfo>? progress)
     {
         var trimmed = path.TrimEnd('\\');
         var node = new FolderNode
@@ -351,7 +351,7 @@ public partial class MainWindow : Window
         ScanProgress.Value = 0;
         SetItems(Enumerable.Empty<FileItem>());
 
-        var progress = new Progress<ScanProgress>(p =>
+        var progress = new Progress<ScanProgressInfo>(p =>
         {
             ScanProgress.Value = Math.Min(99.9, p.Percent);
             StatusText.Text = $"Hashing files… {p.Percent:0.#}% ({p.CurrentPath})";
@@ -380,7 +380,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private static List<List<FileItem>> FindDuplicates(FolderNode root, IProgress<ScanProgress>? progress)
+    private static List<List<FileItem>> FindDuplicates(FolderNode root, IProgress<ScanProgressInfo>? progress)
     {
         var map = new Dictionary<string, List<FileItem>>();
         int total = Math.Max(1, root.FileCount);
@@ -390,7 +390,7 @@ public partial class MainWindow : Window
     }
 
     private static void CollectFiles(FolderNode node, Dictionary<string, List<FileItem>> map,
-        IProgress<ScanProgress>? progress, ref int done, int total)
+        IProgress<ScanProgressInfo>? progress, ref int done, int total)
     {
         foreach (var f in node.Files)
         {
@@ -406,7 +406,7 @@ public partial class MainWindow : Window
             catch { /* skip locked/inaccessible */ }
             done++;
             if (progress != null && (done & 0x3F) == 0)
-                progress.Report(new ScanProgress { Percent = 100.0 * done / total, CurrentPath = f.Name });
+                progress.Report(new ScanProgressInfo { Percent = 100.0 * done / total, CurrentPath = f.Name });
         }
         foreach (var c in node.Children)
             CollectFiles(c, map, progress, ref done, total);
