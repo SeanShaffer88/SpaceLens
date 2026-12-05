@@ -6,10 +6,13 @@ Modern WPF (.NET 8) Windows 11 app with a dark UI.
 
 ## Features
 
-- Background (non-blocking) disk scanning with cancellation
-- Interactive treemap visualization of folder sizes (click a tile to list its files)
-- Duplicate file finder (SHA-256 hash)
+- Background (non-blocking) disk scanning with real progress % and cancellation
+- Multi-drive support: select one or more fixed drives (Ctrl/Shift-click) to scan together
+- Interactive squarified treemap visualization of folder sizes (click a tile to list its files)
+- Filter the details/duplicates list by extension and minimum size
+- Duplicate file finder (SHA-256 hash) with progress
 - Safe delete → Recycle Bin (recoverable) + deletion report
+- Export the deletion report to `.txt` or `.csv`, and the current list to `.csv`
 
 ## Requirements
 
